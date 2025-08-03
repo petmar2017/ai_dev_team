@@ -1,0 +1,37 @@
+# Dockerfile for AI Dev Team Agents
+
+FROM python:3.11-slim
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create app directory
+WORKDIR /app
+
+# Copy requirements
+COPY requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY agent.py .
+COPY gitingest.py .
+COPY task_manager.py .
+
+# Create workspace directory
+RUN mkdir -p /workspace
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1
+ENV WORKSPACE_DIR=/workspace
+
+# Run agent
+CMD ["python", "-c", "import asyncio, sys; sys.path.insert(0, '.'); from agent import AIAgent; from redis import Redis; import yaml; import os; \
+config = yaml.safe_load(open('config.yaml')); \
+redis_client = Redis.from_url(os.getenv('REDIS_URL'), password=os.getenv('REDIS_PASSWORD')); \
+agent = AIAgent(os.getenv('AGENT_ID'), config, redis_client); \
+asyncio.run(agent.run())"]

@@ -1,0 +1,69 @@
+# Core dependencies
+anthropic>=0.25.0
+python-dotenv>=1.0.0
+redis>=5.0.0
+pyyaml>=6.0
+gitpython>=3.1.40
+requests>=2.31.0
+click>=8.1.7
+
+# tmux integration
+libtmux>=0.37.0
+
+# Task queue
+celery>=5.3.0
+kombu>=5.3.0
+
+# API framework
+fastapi>=0.111.0
+uvicorn>=0.30.0
+pydantic>=2.7.0
+
+# Logging and monitoring
+structlog>=24.2.0
+rich>=13.7.0
+
+# Development tools
+black>=24.4.0
+pytest>=8.2.0
+pytest-asyncio>=0.23.0
+
+# GitIngest integration
+beautifulsoup4>=4.12.0
+lxml>=5.2.0
+
+# Rate limiting
+ratelimit>=2.2.1
+
+# Async support
+aiofiles>=23.2.1
+aiohttp>=3.9.0
+
+# GitIngest
+gitingest>=0.1.31
+
+# Jupyter support for notebook developer
+jupyter>=1.0.0
+notebook>=7.0.0
+ipykernel>=6.29.0
+
+# MCP server dependencies
+mcp>=0.1.0
+
+# Additional testing tools
+pytest-cov>=5.0.0
+httpx>=0.25.0  # For API testing
+
+# Database support
+sqlalchemy>=2.0.0
+alembic>=1.13.0
+
+# Monitoring and metrics
+prometheus-client>=0.20.0
+opentelemetry-api>=1.24.0
+opentelemetry-sdk>=1.24.0
+opentelemetry-instrumentation-fastapi>=0.45b0
+
+# Documentation
+mkdocs>=1.5.0
+mkdocs-material>=9.5.0

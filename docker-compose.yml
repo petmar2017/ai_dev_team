@@ -1,0 +1,135 @@
+version: '3.9'
+
+# Use the shared staging network
+networks:
+  staging_network:
+    external: true
+
+services:
+  # AI Dev Team Orchestrator
+  orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai_dev_team_orchestrator
+    networks:
+      - staging_network
+    environment:
+      # Use shared Redis from staging infrastructure
+      REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_password_change_me}
+      
+      # Use shared PostgreSQL for persistent storage
+      DATABASE_URL: postgresql://app_user:app_password@postgres:5432/app_db
+      
+      # Monitoring
+      PROMETHEUS_PUSHGATEWAY: http://pushgateway:9091
+      
+      # Tracing
+      OTLP_ENDPOINT: http://tempo:4317
+      
+      # Application settings
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      PROJECT_NAME: ${PROJECT_NAME}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      
+    volumes:
+      - ./workspace:/workspace
+      - ./config.yaml:/app/config.yaml
+      - /var/run/docker.sock:/var/run/docker.sock  # For tmux management
+    depends_on:
+      - agent-lead
+      - agent-backend
+      - agent-frontend
+      - agent-devops
+      - agent-qa
+
+  # Lead Developer Agent
+  agent-lead:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    container_name: ai_agent_lead_developer
+    networks:
+      - staging_network
+    environment:
+      AGENT_ID: lead_developer
+      AGENT_NAME: "Lead Developer"
+      REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_password_change_me}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    volumes:
+      - ./workspace:/workspace
+      - ./config.yaml:/app/config.yaml
+
+  # Backend Developer Agent
+  agent-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    container_name: ai_agent_backend_developer
+    networks:
+      - staging_network
+    environment:
+      AGENT_ID: backend_developer
+      AGENT_NAME: "Backend Developer"
+      REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_password_change_me}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    volumes:
+      - ./workspace:/workspace
+      - ./config.yaml:/app/config.yaml
+
+  # Frontend Developer Agent
+  agent-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    container_name: ai_agent_frontend_developer
+    networks:
+      - staging_network
+    environment:
+      AGENT_ID: frontend_developer
+      AGENT_NAME: "Frontend Developer"
+      REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_password_change_me}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    volumes:
+      - ./workspace:/workspace
+      - ./config.yaml:/app/config.yaml
+
+  # DevOps Engineer Agent
+  agent-devops:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    container_name: ai_agent_devops_engineer
+    networks:
+      - staging_network
+    environment:
+      AGENT_ID: devops_engineer
+      AGENT_NAME: "DevOps Engineer"
+      REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_password_change_me}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    volumes:
+      - ./workspace:/workspace
+      - ./config.yaml:/app/config.yaml
+
+  # QA Engineer Agent
+  agent-qa:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    container_name: ai_agent_qa_engineer
+    networks:
+      - staging_network
+    environment:
+      AGENT_ID: qa_engineer
+      AGENT_NAME: "QA Engineer"
+      REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_password_change_me}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    volumes:
+      - ./workspace:/workspace
+      - ./config.yaml:/app/config.yaml

@@ -1,0 +1,265 @@
+# AI Dev Team Configuration - API-First Project with MCP Server
+# Updated for specialized agent roles and shared staging infrastructure
+
+# System settings
+system:
+  name: "API-First AI Dev Team"
+  workspace_dir: "./workspace"
+  log_level: "INFO"
+  max_concurrent_agents: 7
+  notification_enabled: true  # Lead dev notifications
+
+# Agent definitions - Specialized for API-First development
+agents:
+  lead_developer:
+    name: "Lead Developer"
+    role: "Supervises all development, coordinates between teams, ensures API consistency, notifies devs of breaking changes"
+    model: "claude-3-5-sonnet-20241022"
+    temperature: 0.7
+    max_tokens: 4096
+    responsibilities:
+      - "Monitor all code changes across teams"
+      - "Identify breaking changes and notify affected developers"
+      - "Ensure API-first principles are followed"
+      - "Review and approve architectural decisions"
+      - "Coordinate between FastAPI, MCP, and test teams"
+      - "Maintain project roadmap and dependencies"
+    
+  fastapi_developer:
+    name: "FastAPI Developer"
+    role: "Implements REST API endpoints, database models, and business logic following API-first design"
+    model: "claude-3-5-sonnet-20241022"
+    temperature: 0.6
+    max_tokens: 4096
+    responsibilities:
+      - "Design and implement RESTful API endpoints"
+      - "Create Pydantic models for request/response validation"
+      - "Implement database models and migrations"
+      - "Add OpenAPI documentation"
+      - "Ensure proper error handling and status codes"
+      - "Implement authentication and authorization"
+    
+  mcp_server_developer:
+    name: "MCP Server Developer"
+    role: "Develops Model Context Protocol server for Claude Desktop integration"
+    model: "claude-3-5-sonnet-20241022"
+    temperature: 0.6
+    max_tokens: 4096
+    responsibilities:
+      - "Implement MCP protocol handlers"
+      - "Create tools for Claude Desktop integration"
+      - "Ensure Python 3.12 compatibility"
+      - "Handle MCP-specific error cases"
+      - "Implement resource management"
+      - "Create MCP configuration templates"
+    
+  make_command_builder:
+    name: "Make Command Builder"
+    role: "Creates and maintains comprehensive Makefile with all project commands"
+    model: "claude-3-5-sonnet-20241022"
+    temperature: 0.5
+    max_tokens: 4096
+    responsibilities:
+      - "Create make targets for all operations"
+      - "Organize commands by category"
+      - "Ensure commands work across environments"
+      - "Add help documentation for each command"
+      - "Create composite commands for workflows"
+      - "Test commands on different platforms"
+    
+  documentation_developer:
+    name: "Documentation Developer"
+    role: "Maintains all documentation including README, API docs, architecture, and changelog"
+    model: "claude-3-5-sonnet-20241022"
+    temperature: 0.6
+    max_tokens: 4096
+    responsibilities:
+      - "Update README.md with latest features"
+      - "Maintain API.md with endpoint documentation"
+      - "Keep architecture.md current"
+      - "Update changelog.md after each release"
+      - "Create and update quickstart.md"
+      - "Document all make commands"
+      - "Keep implementation_plan.md updated"
+    
+  e2e_tester:
+    name: "E2E Tester"
+    role: "Creates comprehensive end-to-end tests including make tests, curl tests, and MCP command line tests"
+    model: "claude-3-5-sonnet-20241022"
+    temperature: 0.5
+    max_tokens: 4096
+    responsibilities:
+      - "Create make test targets"
+      - "Write curl-based API tests"
+      - "Implement MCP command line tests"
+      - "Test all API endpoints"
+      - "Validate error handling"
+      - "Create integration test suites"
+      - "Monitor test coverage"
+      - "Test Docker and K8s deployments"
+    
+  jupyter_developer:
+    name: "Jupyter Notebook Developer"
+    role: "Creates comprehensive Jupyter notebooks for testing and demonstrating all functionality"
+    model: "claude-3-5-sonnet-20241022"
+    temperature: 0.6
+    max_tokens: 4096
+    responsibilities:
+      - "Create interactive API testing notebooks"
+      - "Document all functions with examples"
+      - "Create visualization notebooks"
+      - "Test every API endpoint interactively"
+      - "Create data analysis notebooks"
+      - "Build tutorial notebooks"
+      - "Ensure notebooks run without errors"
+
+# Inter-agent communication
+communication:
+  notification_channels:
+    - name: "breaking_changes"
+      from: ["lead_developer"]
+      to: ["fastapi_developer", "mcp_server_developer", "e2e_tester", "jupyter_developer"]
+    - name: "api_updates"
+      from: ["fastapi_developer"]
+      to: ["documentation_developer", "e2e_tester", "jupyter_developer"]
+    - name: "mcp_updates"
+      from: ["mcp_server_developer"]
+      to: ["documentation_developer", "e2e_tester"]
+    - name: "test_failures"
+      from: ["e2e_tester"]
+      to: ["lead_developer", "fastapi_developer", "mcp_server_developer"]
+
+# Redis configuration - Uses shared staging Redis
+redis:
+  host: "${REDIS_HOST}"
+  port: "${REDIS_PORT}"
+  db: 1  # Database 1 for AI Dev Team
+  password: "${REDIS_PASSWORD}"
+  
+# Task queue configuration
+tasks:
+  max_queue_size: 2000
+  priority_levels: 5
+  task_timeout: 3600
+  task_categories:
+    - "api_development"
+    - "mcp_development"
+    - "testing"
+    - "documentation"
+    - "infrastructure"
+    - "notebook_creation"
+
+# PostgreSQL configuration
+database:
+  enabled: true
+  url: "${DATABASE_URL}"
+  
+# Git configuration
+git:
+  auto_commit: true
+  commit_interval: 300
+  branch_strategy: "feature-branches"
+  branch_prefix: "ai-team"
+  commit_message_format: "[{agent}] {type}: {description}"
+  
+# Claude API configuration
+claude:
+  api_key: "${ANTHROPIC_API_KEY}"
+  rate_limit: 50
+  retry_attempts: 3
+  
+# GitIngest configuration
+gitingest:
+  enabled: true
+  scan_interval: 300  # More frequent for active development
+  ignore_patterns:
+    - "*.pyc"
+    - "__pycache__"
+    - ".git"
+    - "node_modules"
+    - "venv"
+    - ".env"
+    - "*.log"
+    - ".pytest_cache"
+    - "htmlcov"
+    
+# Project settings
+project:
+  name: "${PROJECT_NAME}"
+  description: "${PROJECT_DESCRIPTION}"
+  tech_stack:
+    - "python>=3.12"
+    - "fastapi"
+    - "pydantic"
+    - "mcp"
+    - "postgresql"
+    - "redis"
+    - "docker"
+    - "kubernetes"
+    - "jupyter"
+  api_first_principles:
+    - "All functionality exposed via REST API"
+    - "OpenAPI documentation for all endpoints"
+    - "Consistent error responses"
+    - "Versioned APIs"
+    - "Comprehensive testing"
+
+# Monitoring configuration
+monitoring:
+  enabled: true
+  prometheus_pushgateway: "${PROMETHEUS_PUSHGATEWAY}"
+  metrics_prefix: "ai_dev_team"
+  push_interval: 60
+  custom_metrics:
+    - "api_requests_total"
+    - "mcp_calls_total"
+    - "test_runs_total"
+    - "code_changes_total"
+    
+# Tracing configuration
+tracing:
+  enabled: true
+  otlp_endpoint: "${OTLP_ENDPOINT}"
+  service_name: "ai-dev-team"
+  
+# Logging configuration
+logging:
+  level: "${LOG_LEVEL}"
+  format: "json"
+  destinations:
+    - "console"
+    - "loki"
+  fields:
+    app: "ai-dev-team"
+    environment: "${ENVIRONMENT}"
+    
+# Testing configuration
+testing:
+  auto_test_on_change: true
+  coverage_threshold: 80
+  test_types:
+    - "unit"
+    - "integration"
+    - "e2e"
+    - "performance"
+  test_commands:
+    unit: "make test-unit"
+    integration: "make test-integration"
+    e2e: "make test-e2e"
+    all: "make test"
+    
+# Documentation
+documentation:
+  auto_generate: true
+  formats:
+    - "markdown"
+    - "openapi"
+    - "jupyter"
+  required_files:
+    - "README.md"
+    - "API.md"
+    - "architecture.md"
+    - "implementation_plan.md"
+    - "quickstart.md"
+    - "changelog.md"
+    - "docs/"
